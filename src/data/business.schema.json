@@ -1,0 +1,189 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Клиентские данные лендинга",
+  "description": "Всё, что отличает сайт одного бизнеса от сайта соседнего в той же нише. Больше нигде в проекте этих значений быть не должно.",
+  "type": "object",
+  "required": ["slug", "name", "tagline", "city", "cityIn", "address", "phone"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Имя папки, репозитория и кусок публичного URL. Только kebab-case латиницей."
+    },
+    "name": { "type": "string", "minLength": 1, "description": "Название как на вывеске, без организационно-правовой формы." },
+    "shortName": {
+      "type": "string",
+      "description": "Короткое имя для шапки и подвала. Нужно, когда полное длинное («Цветочная мастерская Игоря Линника») — в шапке высотой 64px оно ломает строку на телефоне. Пусто — берётся name."
+    },
+    "legalName": { "type": "string", "description": "Юрлицо для подвала: ООО «Ромашка» или ИП Иванова Вера Петровна." },
+    "tagline": { "type": "string", "description": "Чем занимается, в двух-трёх словах: «салон красоты», «ремонт техники»." },
+
+    "city": { "type": "string", "description": "Именительный падеж: Кострома." },
+    "cityIn": {
+      "type": "string",
+      "description": "Предложный падеж, для «в ___»: Костроме. Заполняется явно — автоматика на русских топонимах врёт (Орёл → в Орле, Великие Луки → в Великих Луках)."
+    },
+    "address": { "type": "string", "description": "Улица и дом. Без города — он подставляется отдельно." },
+    "addressNote": { "type": "string", "description": "Как найти: этаж, вход, ориентир. Можно пустым." },
+    "mapLink": { "type": "string", "description": "Ссылка на точку в Яндекс.Картах или 2ГИС." },
+    "hours": { "type": "string", "description": "Часы работы одной строкой." },
+
+    "phone": { "type": "string", "description": "Как показывать на экране: +7 (900) 123-45-67. tel: собирается автоматически." },
+    "whatsapp": { "type": "string", "description": "Только цифры: 79001234567. Пусто — блок мессенджера не выводится." },
+    "telegram": {
+      "type": "string",
+      "description": "Юзернейм без собаки (kostin_flowers) либо целая ссылка, если это приглашение вида https://t.me/+79102204100 — из такого юзернейм не собрать. Пусто — блок не выводится."
+    },
+    "vk": {
+      "type": "string",
+      "description": "Ссылка на сообщество целиком либо короткое имя. Для цветочных это часто основная витрина, а не второстепенный канал. Пусто — блок не выводится."
+    },
+    "email": { "type": "string" },
+
+    "legal": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Реквизиты. Для медицинских и подобных услуг лицензия обязательна по закону.",
+      "properties": {
+        "ogrn": { "type": "string" },
+        "inn": { "type": "string" },
+        "license": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "number": { "type": "string" },
+            "date": { "type": "string" },
+            "issuedBy": { "type": "string" },
+            "link": { "type": "string" }
+          }
+        }
+      }
+    },
+
+    "nicheOverrides": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Замена нишевых текстов там, где нишевое утверждение неверно для этого бизнеса. Нишевый слой написан обещаниями («доставка 2 часа»), и на сайте конкретного магазина они звучат от его имени — если магазин так не работает, строку надо заменить, а не дополнить.",
+      "properties": {
+        "hero": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "title": { "type": "string" },
+            "lead": { "type": "string" },
+            "phases": { "type": "array", "maxItems": 3, "items": { "type": "string" } },
+            "scrollHint": { "type": "string" }
+          }
+        },
+        "seo": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Читает и приложение, и клон-скрипт: title и description он прописывает прямо в index.html.",
+          "properties": {
+            "title": { "type": "string" },
+            "description": { "type": "string" }
+          }
+        }
+      }
+    },
+
+    "catalog": {
+      "type": "array",
+      "description": "Собственный каталог магазина. Замещает нишевые группы целиком — нужен там, где у бизнеса есть настоящий прайс, а не типовой набор ниши. Держите до шести позиций в группе: карточка ленты не должна перерастать экран, а лишняя группа стоит дёшево.",
+      "items": {
+        "type": "object",
+        "required": ["name", "items"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "summary": { "type": "string" },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["name"],
+              "additionalProperties": false,
+              "properties": {
+                "name": { "type": "string" },
+                "price": { "type": "string" },
+                "note": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "extraServices": {
+      "type": "array",
+      "description": "Услуги и товары сверх типового набора ниши. Дописываются к нишевым, не заменяют их.",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "additionalProperties": false,
+        "properties": {
+          "group": { "type": "string", "description": "В какую нишевую группу дописать. Нет такой — появится своя." },
+          "name": { "type": "string" },
+          "price": { "type": "string" },
+          "note": { "type": "string" }
+        }
+      }
+    },
+
+    "facts": {
+      "type": "array",
+      "maxItems": 3,
+      "description": "Три проверяемых факта под первым экраном. Замещают нишевые целиком, а не дополняют их: нишевые («2 часа по городу», «4 дня гарантии») — это обещания, и если конкретный магазин их не даёт, они превращаются во враньё на его сайте.",
+      "items": {
+        "type": "object",
+        "required": ["value", "label"],
+        "additionalProperties": false,
+        "properties": {
+          "value": { "type": "string", "description": "Цифра или срок: «450 ₽», «до 20:00»." },
+          "label": { "type": "string", "description": "Пояснение в одну строку." }
+        }
+      }
+    },
+
+    "delivery": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Условия доставки этого магазина. Замещают нишевые: цена доставки — факт бизнеса, а не свойство ниши, и оставлять здесь заготовку нельзя.",
+      "properties": {
+        "lead": { "type": "string", "description": "Одно-два предложения под заголовком секции." },
+        "note": { "type": "string", "description": "Оговорка внизу: сроки, отсечки по времени." },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string" },
+              "price": { "type": "string" },
+              "note": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+
+    "extraFaq": {
+      "type": "array",
+      "description": "Вопросы, специфичные для этого бизнеса.",
+      "items": {
+        "type": "object",
+        "required": ["q", "a"],
+        "additionalProperties": false,
+        "properties": {
+          "q": { "type": "string" },
+          "a": { "type": "string" }
+        }
+      }
+    }
+  }
+}

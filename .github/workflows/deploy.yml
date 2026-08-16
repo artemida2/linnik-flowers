@@ -1,0 +1,65 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Токену нужны права на публикацию Pages.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Один деплой за раз. In-progress не отменяем — иначе можно оборвать
+# уже публикующийся релиз и оставить сайт наполовину собранным.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+
+      - name: Build
+        # base для Vite вычисляется из GITHUB_REPOSITORY внутри vite.config.js.
+        # Для своего домена (есть CNAME) раскомментируйте BASE_PATH.
+        # env:
+        #   BASE_PATH: /
+        run: npm run build
+
+      - name: SPA fallback
+        # GitHub Pages не знает про клиентские роуты: без копии index.html
+        # прямая ссылка на /#/section или /about отдаст 404.
+        run: cp dist/index.html dist/404.html
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5

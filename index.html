@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+
+    <!-- ЗАМЕНИТЬ при клонировании: title, description и og:* берутся из
+         src/data/seo.json. Именно этот статический HTML отдаётся поисковику
+         и в превью ссылки — React дописать сюда заголовок уже не успевает. -->
+    <title>Цветочная мастерская Игоря Линника в Челябинске, Советская 36А</title>
+    <meta
+      name="description"
+      content="Цветочная мастерская Игоря Линника: авторские букеты, композиции и оформление. Советская 36А, Челябинск. Заказ в WhatsApp, Telegram и ВК. +7 (922) 700-16-59"
+    />
+    <meta name="theme-color" content="#fbf7f1" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Цветочная мастерская Игоря Линника в Челябинске, Советская 36А" />
+    <meta
+      property="og:description"
+      content="Цветочная мастерская Игоря Линника: авторские букеты, композиции и оформление. Советская 36А, Челябинск. Заказ в WhatsApp, Telegram и ВК. +7 (922) 700-16-59"
+    />
+    <meta property="og:image" content="./og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Шрифты подключены самохостом через @fontsource в src/index.css.
+         Ни одного запроса на сторонние домены: это быстрее по LCP и оставляет
+         превью рабочим внутри Artifact, где внешние запросы запрещены. -->
+
+    <!-- Первый кадр героя — он же LCP. Без предзагрузки браузер узнаёт о нём
+         только после разбора JS, и экран остаётся тёмным лишний тик. -->
+    <link rel="preload" as="image" href="./img/peony-00.webp" fetchpriority="high" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

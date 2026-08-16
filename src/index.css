@@ -1,0 +1,321 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Шрифты самохостом: ни одного запроса на сторонние домены. Это быстрее по LCP
+   и оставляет превью рабочим внутри Artifact, где внешние запросы запрещены.
+
+   У Prata подключены только кириллица и латиница — остальные подмножества
+   этой нише не нужны. У Manrope пакет не разложен по подмножествам и отдаётся
+   одним wght.css: браузер всё равно скачает только нужное (файлы разделены
+   через unicode-range), но в однофайловое превью они уезжают все — это
+   примерно 70 КБ поверх необходимого. */
+@import "@fontsource/prata/cyrillic-400.css";
+@import "@fontsource/prata/latin-400.css";
+@import "@fontsource-variable/manrope/wght.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ============================================================================
+   ДИЗАЙН-ТОКЕНЫ ПРОЕКТА
+   ----------------------------------------------------------------------------
+   Это единственное место, где живут цвета, шрифты и ритм проекта.
+   Значения сюда переносятся из DESIGN.md (шаг 1 воркфлоу: UI UX Pro Max).
+
+   ПРАВИЛО: в компонентах не должно быть хардкода вида text-[#1a1a1a] или
+   bg-purple-600. Только семантические токены отсюда — иначе Impeccable
+   справедливо это завернёт, а перекрасить проект под другого клиента
+   станет невозможно.
+   ============================================================================ */
+
+@theme {
+  /* --- Шрифты -------------------------------------------------------------
+     Prata — дисплейный серифный шрифт с высоким контрастом штриха. Он держит
+     ту же ноту, что и кадр в герое: тонкие светлые края на плотном тёмном.
+     У него одно начертание (400), и это осознанно: в нише про вкус жирность
+     набирают размером, а не весом.
+     Manrope — спокойный гротеск на текст, у него нормальная кириллица
+     и достаточно узкие цифры для прайса. */
+  --font-display: "Prata", ui-serif, Georgia, "Times New Roman", serif;
+  --font-sans: "Manrope Variable", "Manrope", ui-sans-serif, system-ui, sans-serif;
+
+  /* --- Типографическая шкала (1.25, major third) -------------------------
+     Трекинг у серифа положительный на мелком и почти нулевой на крупном:
+     отрицательный, как у гротесков, слипает засечки. */
+  --text-2xs: 0.6875rem;
+  /* В формуле есть и vh: заголовок героя лежит на закреплённом экране, и
+     если считать только по ширине, на широком и низком окне (ноутбук 16:10
+     с открытыми панелями) он вылезает за кадр и наезжает на надстрочник. */
+  --text-display: clamp(2.25rem, 0.6rem + 2.8vw + 2vh, 4.5rem);
+  --text-display--line-height: 1.04;
+  --text-display--letter-spacing: -0.012em;
+  --text-headline: clamp(1.625rem, 1rem + 2.6vw, 2.875rem);
+  --text-headline--line-height: 1.12;
+  --text-headline--letter-spacing: -0.008em;
+
+  /* --- Тайминги и кривые анимаций ----------------------------------------
+     Единый источник правды по хореографии. Ничего дольше 400 мс:
+     на лендинге это уже воспринимается как «тормозит». */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* --- Радиусы ------------------------------------------------------------ */
+  --radius-card: 1.25rem;
+}
+
+/* ============================================================================
+   РУЧКИ ПАЛИТРЫ НИШИ
+   ----------------------------------------------------------------------------
+   Шесть чисел, из которых собрана вся палитра. Задаются один раз, когда
+   собирается нишевый шаблон, и дальше не трогаются: клоны под конкретных
+   клиентов используют ту же палитру и выглядеть одинаково им можно.
+
+   Смысл ручек — подбор облика ниши. Крутить шесть чисел и сразу видеть
+   согласованную светлую и тёмную тему быстрее, чем править тридцать значений
+   по одному и следить, чтобы они не разъехались.
+
+   L (светлота) в производных ниже зафиксирована и проверена на контраст AA.
+   Меняются только тон и насыщенность — поэтому доступность не уезжает,
+   какой бы тон ниши ни выбрали.
+   ============================================================================ */
+:root {
+  /* Тон взят пипеткой с кадра: лепесток пиона на просвет. */
+  --h-brand: 12;
+  --c-brand: 0.115;
+  /* Акцент — лист того же кадра. Насыщенность низкая намеренно: зелень тут
+     подпись, а не второй бренд-цвет. */
+  --h-accent: 148;
+  --c-accent: 0.055;
+  /* Подмес тона в фоны и текст. 0 — стерильный серый, он же типовой ИИ-дефолт.
+     Здесь тёплый: фон должен читаться как бумага, а не как интерфейс. */
+  --h-neutral: 65;
+  --c-neutral: 0.016;
+}
+
+/* ---------------------------------------------------------------------------
+   Семантическая палитра (совместима с shadcn/ui).
+   Значения выведены из ручек выше — руками цвета здесь не правятся.
+   --------------------------------------------------------------------------- */
+:root {
+  --radius: 0.75rem;
+
+  --background: oklch(0.985 calc(var(--c-neutral) * 0.5) var(--h-neutral));
+  --foreground: oklch(0.185 var(--c-neutral) var(--h-neutral));
+
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+  --popover: oklch(1 0 0);
+  --popover-foreground: var(--foreground);
+
+  --primary: oklch(0.52 var(--c-brand) var(--h-brand));
+  --primary-foreground: oklch(0.99 calc(var(--c-neutral) * 0.4) var(--h-neutral));
+
+  --secondary: oklch(0.94 calc(var(--c-neutral) * 1.7) var(--h-brand));
+  --secondary-foreground: oklch(0.28 calc(var(--c-neutral) * 2.5) var(--h-neutral));
+
+  --muted: oklch(0.955 var(--c-neutral) var(--h-neutral));
+  --muted-foreground: oklch(0.52 calc(var(--c-neutral) * 1.7) var(--h-neutral));
+
+  --accent: oklch(0.72 var(--c-accent) var(--h-accent));
+  --accent-foreground: oklch(0.16 calc(var(--c-accent) * 0.2) var(--h-accent));
+
+  /* Красный остаётся красным при любом бренде: это сигнал ошибки, а не декор. */
+  --destructive: oklch(0.58 0.21 27);
+  --destructive-foreground: oklch(0.99 0 0);
+
+  --border: oklch(0.895 var(--c-neutral) var(--h-brand));
+  --input: oklch(0.895 var(--c-neutral) var(--h-brand));
+  --ring: var(--primary);
+
+  /* --- Материалы ниши ------------------------------------------------------
+     Четыре цвета, которых нет в shadcn-наборе, но без которых лендинг про
+     цветы выглядит как лендинг про SaaS. Выведены из тех же ручек, поэтому
+     при смене тона ниши уезжают вместе со всем остальным.
+
+     paper      — вторая бумага для чередования секций: чуть теплее фона,
+                  чтобы стык читался без рамки и без тени;
+     petal      — светлая заливка лепестка: подложки цитат и бейджей;
+     bloom      — коралл из кадра: подчёркивания и живые акценты. На тексте
+                  не используется, контраста на светлом не хватает;
+     leaf       — тёмный лист: тёмные секции и подвал. */
+  --paper: oklch(0.965 calc(var(--c-neutral) * 1.4) var(--h-neutral));
+  --petal: oklch(0.925 calc(var(--c-brand) * 0.42) var(--h-brand));
+  --bloom: oklch(0.735 calc(var(--c-brand) * 1.05) var(--h-brand));
+  --leaf: oklch(0.315 calc(var(--c-accent) * 1.1) var(--h-accent));
+  --leaf-foreground: oklch(0.955 calc(var(--c-neutral) * 0.8) var(--h-neutral));
+
+  /* Подложка под текстом на фотографии. Намеренно не --leaf: зелёный поверх
+     всего кадра работает как светофильтр и уводит тёплый пион в холод.
+     Нужен нейтральный тёплый мрак, который читается как тень, а не как цвет.
+     В тёмной теме тот же — он лежит на фотографии, а не на фоне страницы. */
+  --scrim: oklch(0.17 0.018 var(--h-neutral));
+}
+
+.dark {
+  --background: oklch(0.16 var(--c-neutral) var(--h-neutral));
+  --foreground: oklch(0.955 calc(var(--c-neutral) * 0.7) var(--h-neutral));
+
+  --card: oklch(0.205 calc(var(--c-neutral) * 1.2) var(--h-neutral));
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.205 calc(var(--c-neutral) * 1.2) var(--h-neutral));
+  --popover-foreground: var(--foreground);
+
+  /* На тёмном фоне тот же тон читается тусклее — поднимаем светлоту. */
+  --primary: oklch(0.7 calc(var(--c-brand) * 0.93) var(--h-brand));
+  --primary-foreground: oklch(0.16 calc(var(--c-brand) * 0.13) var(--h-brand));
+
+  --secondary: oklch(0.27 calc(var(--c-neutral) * 1.7) var(--h-neutral));
+  --secondary-foreground: oklch(0.95 calc(var(--c-neutral) * 0.7) var(--h-neutral));
+
+  --muted: oklch(0.26 calc(var(--c-neutral) * 1.3) var(--h-neutral));
+  --muted-foreground: oklch(0.7 calc(var(--c-neutral) * 1.5) var(--h-neutral));
+
+  --accent: oklch(0.75 calc(var(--c-accent) * 0.94) var(--h-accent));
+  --accent-foreground: oklch(0.16 calc(var(--c-accent) * 0.2) var(--h-accent));
+
+  --destructive: oklch(0.62 0.2 27);
+  --destructive-foreground: oklch(0.99 0 0);
+
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: var(--primary);
+
+  /* Материалы ниши на тёмном: бумага и лепесток тонут, лист наоборот
+     светлеет — иначе тёмная секция на тёмной теме сливается с фоном. */
+  --paper: oklch(0.205 calc(var(--c-neutral) * 1.5) var(--h-neutral));
+  --petal: oklch(0.32 calc(var(--c-brand) * 0.5) var(--h-brand));
+  --bloom: oklch(0.755 calc(var(--c-brand) * 0.98) var(--h-brand));
+  --leaf: oklch(0.255 calc(var(--c-accent) * 1.2) var(--h-accent));
+  --leaf-foreground: oklch(0.955 calc(var(--c-neutral) * 0.8) var(--h-neutral));
+  --scrim: oklch(0.17 0.018 var(--h-neutral));
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-paper: var(--paper);
+  --color-petal: var(--petal);
+  --color-bloom: var(--bloom);
+  --color-leaf: var(--leaf);
+  --color-leaf-foreground: var(--leaf-foreground);
+  --color-scrim: var(--scrim);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    /* Горизонтальный скролл — самая частая поломка анимированных лендингов:
+       элемент выезжает из-за экрана на x:-40 и растягивает вьюпорт. */
+    overflow-x: clip;
+  }
+
+  h1, h2, h3 {
+    @apply font-display text-balance;
+  }
+
+  p {
+    @apply text-pretty;
+  }
+
+  /* Уважаем системную настройку глобально — это страховка.
+     В React-коде отдельно обязателен useReducedMotion(), см. src/lib/motion.js */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer utilities {
+  /* Обрезка секции по краю вьюпорта без ломания position: sticky внутри. */
+  .edge-clip {
+    clip-path: inset(0 0 0 0);
+  }
+
+  /**
+   * Текст поверх фотографии.
+   *
+   * Затемняющая подложка снимает основную часть проблемы, но не всю: кадр
+   * живой, он меняется по скроллу, и на светлом лепестке белая строка всё
+   * равно подходит к границе 3:1. Тень решает это точечно — под самими
+   * буквами, а не поверх всего кадра, поэтому фотография остаётся тёплой.
+   *
+   * Мягкая и почти незаметная: две тени вместо одной жёсткой, иначе текст
+   * начинает выглядеть наклейкой поверх картинки.
+   */
+  .on-photo {
+    text-shadow:
+      0 1px 2px color-mix(in oklab, var(--scrim) 55%, transparent),
+      0 2px 14px color-mix(in oklab, var(--scrim) 40%, transparent);
+  }
+
+  /**
+   * Зерно поверх всей страницы. Ровно оно отличает ощущение печати
+   * от ощущения конструктора: сплошная заливка на большом поле читается
+   * как пластик, а с зерном — как материал.
+   *
+   * Подключается так (текстуру кладите в public/img/):
+   *   <div aria-hidden="true" className="page-grain"
+   *        style={{ "--grain-src": `url(${asset("grain.webp")})` }} />
+   *
+   * Отдельный узел, а не body: иначе ломается stacking-контекст липких секций.
+   * mix-blend-mode: multiply нужен, чтобы зерно темнило подложку,
+   * а не выбеливала её собственная светлота.
+   */
+  .page-grain::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    background-image: var(--grain-src);
+    background-size: 256px 256px;
+    mix-blend-mode: multiply;
+    opacity: 0.5;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .page-grain::after {
+      /* Зерно статично, но поверх всего оно утомляет — при просьбе
+         уменьшить движение делаем его почти незаметным. */
+      opacity: 0.25;
+    }
+  }
+}
